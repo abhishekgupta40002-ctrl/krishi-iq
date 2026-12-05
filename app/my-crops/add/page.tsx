@@ -20,6 +20,7 @@ import {
   Sprout,
 } from 'lucide-react';
 import { AppShell } from '@/components/app-shell';
+import { FieldLocationPinPicker, type FieldPinCoordinates } from '@/components/field-location-pin';
 import { SafeImage } from '@/components/safe-image';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -117,6 +118,7 @@ export default function AddCropPage() {
   const [analysisPhase, setAnalysisPhase] = useState(0);
 
   // Live Open-Meteo location preview in Step 2
+  const [pinnedLocation, setPinnedLocation] = useState<FieldPinCoordinates | null>(null);
   const [previewWeather, setPreviewWeather] = useState<WeatherData | null>(null);
   const [previewWeatherLoading, setPreviewWeatherLoading] = useState(false);
 
@@ -131,6 +133,13 @@ export default function AddCropPage() {
         district: district.trim(),
         state: stateName.trim() || 'Bihar',
       });
+      if (pinnedLocation) {
+        sp.set('lat', String(pinnedLocation.latitude));
+        sp.set('lon', String(pinnedLocation.longitude));
+        if (pinnedLocation.pinnedLabel) {
+          sp.set('label', pinnedLocation.pinnedLabel);
+        }
+      }
       void fetch(`/api/weather?${sp.toString()}`, { signal: controller.signal })
         .then((res) => (res.ok ? res.json() : null))
         .then((data: { weather?: WeatherData } | null) => {
@@ -152,7 +161,7 @@ export default function AddCropPage() {
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [block, district, stateName, step, village]);
+  }, [block, district, pinnedLocation, stateName, step, village]);
 
   const filteredCatalog = useMemo(() => {
     const q = cropSearch.trim().toLowerCase();
@@ -255,6 +264,13 @@ export default function AddCropPage() {
             district,
             block: block.trim() || districtInfo.blocks[0],
             village: village.trim(),
+            ...(pinnedLocation
+              ? {
+                  latitude: pinnedLocation.latitude,
+                  longitude: pinnedLocation.longitude,
+                  pinnedLabel: pinnedLocation.pinnedLabel,
+                }
+              : {}),
             soilType,
             soilPh,
             drainage,
@@ -798,6 +814,22 @@ export default function AddCropPage() {
                   </div>
                 </div>
 
+                <FieldLocationPinPicker
+                  latitude={pinnedLocation?.latitude}
+                  longitude={pinnedLocation?.longitude}
+                  pinnedLabel={pinnedLocation?.pinnedLabel}
+                  fallbackLocationText={`${village || 'Village'}, ${district}, ${stateName}`}
+                  onPinChange={(pin) => {
+                    setPinnedLocation(pin);
+                    if (pin) {
+                      showToast(
+                        'Field location pinned',
+                        `${pin.pinnedLabel || 'Plot'} (${pin.latitude.toFixed(4)}°N, ${pin.longitude.toFixed(4)}°E)`
+                      );
+                    }
+                  }}
+                />
+
                 {/* Soil Type */}
                 <div>
                   <label className="mb-2 block text-xs font-bold text-[#355241]">
@@ -1219,6 +1251,11 @@ export default function AddCropPage() {
                           <p className="font-bold text-[#14281D]">
                             {village}, {block}, {district}
                           </p>
+                          {pinnedLocation ? (
+                            <p className="text-[11px] font-semibold text-[#15803D]">
+                              Pinned: {pinnedLocation.latitude.toFixed(4)}°N, {pinnedLocation.longitude.toFixed(4)}°E
+                            </p>
+                          ) : null}
                         </div>
                         <div>
                           <span className="text-[#5E7467]">Soil Type:</span>

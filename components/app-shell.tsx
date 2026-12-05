@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Bell, LogOut, Settings, User } from 'lucide-react';
+import { ArrowLeft, Bell, Loader2, LogOut, Settings, ShieldCheck, User } from 'lucide-react';
 import { BottomNavigation } from '@/components/bottom-navigation';
 import { DesktopSidebar } from '@/components/desktop-sidebar';
 import { KrishiLogo } from '@/components/krishi-logo';
@@ -42,6 +42,7 @@ export function AppShell({
   const {
     hydrated,
     isAuthenticated,
+    language,
     copy,
     profile,
     alertCounts,
@@ -61,6 +62,37 @@ export function AppShell({
     showToast('Signed out', 'See you again on the farm!', 'info');
     router.push('/login');
   };
+
+  if (!allowGuest && (!hydrated || !isAuthenticated)) {
+    return (
+      <div className="flex min-h-dvh flex-col items-center justify-center bg-[#F8FAF5] px-6 text-center text-[#14281D]">
+        <div className="flex flex-col items-center gap-4 rounded-3xl border border-[#DCE6DA] bg-white px-8 py-7 shadow-sm">
+          <KrishiLogo size="md" />
+          <div className="flex items-center gap-2 text-sm font-bold text-[#355241]">
+            <Loader2 className="h-4 w-4 animate-spin text-[#15803D]" />
+            <span>
+              {!hydrated
+                ? language === 'hi'
+                  ? 'लॉगिन सत्र की जांच हो रही है...'
+                  : 'Verifying your session...'
+                : language === 'hi'
+                  ? 'लॉगिन पेज पर जा रहे हैं...'
+                  : 'Redirecting to sign in...'}
+            </span>
+          </div>
+          {hydrated && !isAuthenticated ? (
+            <Link
+              href="/login"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#15803D] px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-[#14532D]"
+            >
+              <ShieldCheck className="h-3.5 w-3.5" />
+              <span>{copy.login.signIn}</span>
+            </Link>
+          ) : null}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div

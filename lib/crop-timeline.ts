@@ -213,7 +213,6 @@ export function applyCropTimelineUpdate(
   );
 
   const nextActivity = input.nextActivity?.trim() || def.defaultNextActivity;
-  const nextActivityHi = input.nextActivityHi?.trim() || def.defaultNextActivityHi;
   const dateIso =
     input.todayIso && /^\d{4}-\d{2}-\d{2}$/.test(input.todayIso)
       ? input.todayIso
@@ -241,9 +240,7 @@ export function applyCropTimelineUpdate(
     lifecycleProgress,
     estimatedHarvestDate: validHarvestDate,
     nextActivity,
-    nextActivityHi,
     stages,
     activities: [newActivity, ...(crop.activities ?? [])].slice(0, 25),
-    updatedAt: new Date().toISOString(),
   };
 }

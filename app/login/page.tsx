@@ -65,6 +65,20 @@ export default function LoginPage() {
     }
   }, [hydrated, isAuthenticated, router]);
 
+  if (hydrated && isAuthenticated) {
+    return (
+      <div className="flex min-h-dvh flex-col items-center justify-center bg-[#F8FAF5] px-6 text-center text-[#14281D]">
+        <div className="flex flex-col items-center gap-3 rounded-3xl border border-[#DCE6DA] bg-white px-8 py-6 shadow-sm">
+          <KrishiLogo size="md" />
+          <div className="flex items-center gap-2 text-sm font-bold text-[#355241]">
+            <Loader2 className="h-4 w-4 animate-spin text-[#15803D]" />
+            <span>Opening your dashboard...</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   const handleGoogleSignIn = async () => {
     setError(null);
     setGoogleLoading(true);

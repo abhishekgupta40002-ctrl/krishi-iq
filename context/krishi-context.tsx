@@ -398,8 +398,9 @@ export function KrishiProvider({ children }: { children: React.ReactNode }) {
       if (!auth) {
         const storedAuth = safeReadStorage<boolean>(STORAGE_KEYS.auth, false);
         const storedUid = safeReadStorage<string | null>(STORAGE_KEYS.uid, null);
-        setIsAuthenticated(storedAuth);
-        setUid(storedUid);
+        const validStoredSession = Boolean(storedAuth && storedUid);
+        setIsAuthenticated(validStoredSession);
+        setUid(validStoredSession ? storedUid : null);
         setHydrated(true);
       }
     };

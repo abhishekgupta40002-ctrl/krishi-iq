@@ -466,7 +466,7 @@ function buildToolsForState(state: typeof CropAdvisorState.State) {
     {
       name: 'update_crop_growth_timeline',
       description:
-        'Update the farmer’s Crop Growth Timeline (current stage, stage completion %, estimated harvest date, or next priority action). Call ONLY when the farmer explicitly tells you their crop has entered a new growth stage or asks to change/update the growth timeline, lifecycle stage, or harvest date.',
+        'Immediately update the farmer’s Crop Growth Timeline (current stage, stage completion %, estimated harvest date, or next priority action) whenever the farmer asks to update, change, move, or mark their crop growth stage/timeline or harvest date, OR says their crop reached a new growth stage.',
       schema: z.object({
         targetStageId: z
           .enum([
@@ -573,7 +573,7 @@ function buildCompiledGraph() {
         '2. Respect farmingPreference (prioritize biological/organic steps first for Organic farms; balanced IPM for Conventional/Mixed).',
         '3. Always remind the farmer to confirm exact chemical pesticide/fungicide brand dosages with their local Krishi Vigyan Kendra (KVK) or agriculture officer before spraying.',
         '4. Be concise, well-structured, and scannable: use short paragraphs, **bold highlights**, and `-` bullet points (target ~120–240 words unless asked for deep detail).',
-        '5. Use tools cleanly when triggered by user intent: call `update_crop_growth_timeline` ONLY when the farmer explicitly tells you their crop reached a new growth stage or asks to change/update the growth timeline or harvest date; call `propose_crop_activity` if the user reports having completed irrigation, fertilizer, spraying, or field inspection; call `inspect_crop_lifecycle_and_scans` if asked about future stages, harvest checklist, or past diagnosis treatments.',
+        '5. Use tools cleanly when triggered by user intent: when the farmer tells you their crop reached a new growth stage OR asks to change/update the growth timeline, stage, or harvest date, call `update_crop_growth_timeline` right away (you already have the full timeline in context — do NOT skip `update_crop_growth_timeline`); call `propose_crop_activity` if the user reports having completed irrigation, fertilizer, spraying, or field inspection; call `inspect_crop_lifecycle_and_scans` if asked about detailed future stages checklists or past diagnosis treatments.',
         `6. Language: ${languageInstruction}`,
         state.conversationSummary
           ? `\n### EARLIER CONVERSATION MEMORY\n${state.conversationSummary}`
@@ -788,6 +788,9 @@ const globalForGraph = globalThis as unknown as {
 };
 
 export function getCropAdvisorGraph() {
+  if (process.env.NODE_ENV !== 'production') {
+    return buildCompiledGraph();
+  }
   if (!globalForGraph._krishiCropAdvisorGraph) {
     globalForGraph._krishiCropAdvisorGraph = buildCompiledGraph();
   }

@@ -30,8 +30,25 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
-.env*
+# env files & secrets
+.env
+.env.*
+!.env.example
+.env.local
+.env.*.local
+*.key
+*.pem
+
+# logs, temp & local artifacts
+*.log
+tmp/
+temp/
+.turbo/
+
+# IDE & OS
+.vscode/
+.idea/
+Thumbs.db
 
 # vercel
 .vercel

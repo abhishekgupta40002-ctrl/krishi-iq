@@ -242,54 +242,69 @@ export function WeatherCard({
 
   return (
     <Card className="overflow-hidden border-[#DCE9D8] bg-gradient-to-br from-white via-[#F9FCF7] to-[#EFF8EE]">
-      <div className="p-5 sm:p-6">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#15803D]">
-                {copy.home.weatherHeading}
-              </span>
-              <Badge variant="default" className="gap-1.5 text-[11px]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#15803D]" />
-                <span>{copy.liveWeatherLabel}</span>
-              </Badge>
-              {weatherLocationOverride ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setWeatherLocation(null);
-                    showToast('Reset location', 'Showing weather for your profile village & district.', 'info');
-                  }}
-                  className="inline-flex items-center gap-1 rounded-full border border-[#DCE6DA] bg-white px-2 py-0.5 text-[10px] font-bold text-[#52665A] hover:text-[#14281D] cursor-pointer"
-                  title="Reset to profile location"
-                >
-                  <X className="h-3 w-3" />
-                  <span>Reset</span>
-                </button>
-              ) : null}
-            </div>
-            <div className="mt-1 flex flex-wrap items-center gap-2">
-              <p className="flex items-center gap-1 text-sm font-semibold text-[#41584A]">
-                <MapPin className="h-3.5 w-3.5 text-[#15803D]" />
-                <span>{weather.locationLabel}</span>
-              </p>
-              {weather.coordinates ? (
-                <span className="text-[11px] font-medium text-[#6C8275]">
-                  ({weather.coordinates.latitude.toFixed(2)}°N, {weather.coordinates.longitude.toFixed(2)}°E)
+      <div className="p-4 sm:p-6">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <div className="flex items-start justify-between gap-3 sm:flex-1">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#15803D]">
+                  {copy.home.weatherHeading}
                 </span>
-              ) : null}
+                <Badge variant="default" className="gap-1.5 text-[10px] sm:text-[11px]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#15803D]" />
+                  <span>{copy.liveWeatherLabel}</span>
+                </Badge>
+                {weatherLocationOverride ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setWeatherLocation(null);
+                      showToast('Reset location', 'Showing weather for your profile village & district.', 'info');
+                    }}
+                    className="inline-flex items-center gap-1 rounded-full border border-[#DCE6DA] bg-white px-2 py-0.5 text-[10px] font-bold text-[#52665A] hover:text-[#14281D] cursor-pointer"
+                    title="Reset to profile location"
+                  >
+                    <X className="h-3 w-3" />
+                    <span>Reset</span>
+                  </button>
+                ) : null}
+              </div>
+              <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                <p className="flex items-center gap-1 text-sm font-semibold text-[#41584A]">
+                  <MapPin className="h-3.5 w-3.5 shrink-0 text-[#15803D]" />
+                  <span className="truncate">{weather.locationLabel}</span>
+                </p>
+                {weather.coordinates ? (
+                  <span className="text-[11px] font-medium text-[#6C8275]">
+                    ({weather.coordinates.latitude.toFixed(2)}°N, {weather.coordinates.longitude.toFixed(2)}°E)
+                  </span>
+                ) : null}
+              </div>
+            </div>
+
+            {/* Mobile inline temperature hero */}
+            <div className="flex shrink-0 items-center gap-2.5 rounded-2xl border border-[#DCE9D8] bg-white/95 px-3 py-2 shadow-2xs sm:hidden">
+              <WeatherGlyph code={weather.conditionCode} className="h-7 w-7" />
+              <div>
+                <span className="text-xl font-extrabold tracking-tight text-[#14281D]">
+                  {weather.currentTemp}°C
+                </span>
+                <p className="max-w-[96px] truncate text-[11px] font-medium text-[#52665A]">
+                  {conditionText}
+                </p>
+              </div>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="flex items-center gap-1.5">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <div className="grid grid-cols-3 gap-1.5 sm:flex sm:items-center sm:gap-1.5">
               <Button
                 type="button"
                 size="sm"
                 variant="outline"
                 onClick={handleUseGps}
                 disabled={gpsLoading}
-                className="h-8 rounded-xl px-2.5 text-xs"
+                className="h-8.5 rounded-xl px-2.5 text-xs font-semibold sm:h-8"
                 title="Use current GPS coordinates"
               >
                 {gpsLoading ? (
@@ -297,7 +312,7 @@ export function WeatherCard({
                 ) : (
                   <Compass className="h-3.5 w-3.5 text-[#15803D]" />
                 )}
-                <span className="hidden sm:inline">{copy.home.useGps}</span>
+                <span>{copy.home.useGps}</span>
               </Button>
 
               <Button
@@ -305,10 +320,11 @@ export function WeatherCard({
                 size="sm"
                 variant={locationPickerOpen ? 'secondary' : 'outline'}
                 onClick={() => setLocationPickerOpen((v) => !v)}
-                className="h-8 rounded-xl px-2.5 text-xs"
+                className="h-8.5 rounded-xl px-2.5 text-xs font-semibold sm:h-8"
                 title="Search location via Open-Meteo Geocoding"
               >
                 <Search className="h-3.5 w-3.5 text-[#15803D]" />
+                <span className="sm:hidden">Search</span>
               </Button>
 
               <Button
@@ -317,14 +333,16 @@ export function WeatherCard({
                 variant="outline"
                 onClick={handleRefresh}
                 disabled={loading}
-                className="h-8 rounded-xl px-2.5 text-xs"
+                className="h-8.5 rounded-xl px-2.5 text-xs font-semibold sm:h-8"
                 title={copy.home.refreshWeather}
               >
                 <RefreshCw className={cn('h-3.5 w-3.5 text-[#15803D]', loading && 'animate-spin')} />
+                <span className="sm:hidden">Sync</span>
               </Button>
             </div>
 
-            <div className="flex items-center gap-3 rounded-2xl border border-[#DCE9D8] bg-white/90 px-3.5 py-2 shadow-2xs">
+            {/* Desktop temperature hero */}
+            <div className="hidden items-center gap-3 rounded-2xl border border-[#DCE9D8] bg-white/90 px-3.5 py-2 shadow-2xs sm:flex">
               <WeatherGlyph code={weather.conditionCode} className="h-9 w-9" />
               <div>
                 <div className="flex items-baseline gap-1">
@@ -420,14 +438,14 @@ export function WeatherCard({
         {(typeof weather.soilMoistureTopPercent === 'number' ||
           typeof weather.soilTemp === 'number' ||
           typeof weather.evapotranspirationMm === 'number') && (
-          <div className="mt-2.5 grid grid-cols-3 gap-2.5">
-            <div className="flex items-center gap-2 rounded-xl border border-[#DCEAD8] bg-[#F4FAF2] px-3 py-2">
+          <div className="mt-2.5 grid grid-cols-3 gap-2 sm:gap-2.5">
+            <div className="flex flex-col items-start gap-1 rounded-xl border border-[#DCEAD8] bg-[#F4FAF2] p-2.5 sm:flex-row sm:items-center sm:gap-2 sm:px-3 sm:py-2">
               <Sprout className="h-4 w-4 shrink-0 text-[#15803D]" />
               <div className="min-w-0">
-                <p className="truncate text-[10px] font-semibold text-[#5E7467]">
+                <p className="text-[10px] font-semibold leading-tight text-[#5E7467]">
                   {copy.home.soilMoisture}
                 </p>
-                <p className="truncate text-xs font-extrabold text-[#14532D] sm:text-sm">
+                <p className="text-xs font-extrabold text-[#14532D] sm:text-sm">
                   {weather.soilMoistureTopPercent ?? '—'}%
                   {typeof weather.soilMoistureRaw === 'number' ? (
                     <span className="ml-1 hidden text-[10px] font-medium text-[#52665A] sm:inline">
@@ -438,25 +456,25 @@ export function WeatherCard({
               </div>
             </div>
 
-            <div className="flex items-center gap-2 rounded-xl border border-[#DCEAD8] bg-[#F4FAF2] px-3 py-2">
+            <div className="flex flex-col items-start gap-1 rounded-xl border border-[#DCEAD8] bg-[#F4FAF2] p-2.5 sm:flex-row sm:items-center sm:gap-2 sm:px-3 sm:py-2">
               <Thermometer className="h-4 w-4 shrink-0 text-amber-700" />
               <div className="min-w-0">
-                <p className="truncate text-[10px] font-semibold text-[#5E7467]">
+                <p className="text-[10px] font-semibold leading-tight text-[#5E7467]">
                   {copy.home.soilTemp}
                 </p>
-                <p className="truncate text-xs font-extrabold text-[#14281D] sm:text-sm">
+                <p className="text-xs font-extrabold text-[#14281D] sm:text-sm">
                   {typeof weather.soilTemp === 'number' ? `${weather.soilTemp}°C` : '—'}
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-2 rounded-xl border border-[#DCEAD8] bg-[#F4FAF2] px-3 py-2">
+            <div className="flex flex-col items-start gap-1 rounded-xl border border-[#DCEAD8] bg-[#F4FAF2] p-2.5 sm:flex-row sm:items-center sm:gap-2 sm:px-3 sm:py-2">
               <Flame className="h-4 w-4 shrink-0 text-orange-600" />
               <div className="min-w-0">
-                <p className="truncate text-[10px] font-semibold text-[#5E7467]">
+                <p className="text-[10px] font-semibold leading-tight text-[#5E7467]">
                   {copy.home.evapotranspiration}
                 </p>
-                <p className="truncate text-xs font-extrabold text-[#14281D] sm:text-sm">
+                <p className="text-xs font-extrabold text-[#14281D] sm:text-sm">
                   {typeof weather.evapotranspirationMm === 'number'
                     ? `${weather.evapotranspirationMm} mm`
                     : '—'}
@@ -487,7 +505,7 @@ export function WeatherCard({
             </span>
           </div>
 
-          <div className="flex gap-2.5 overflow-x-auto pb-1 no-scrollbar">
+          <div className="-mx-4 flex gap-2.5 overflow-x-auto snap-x px-4 pb-1 no-scrollbar sm:mx-0 sm:px-0">
             {weather.forecast.map((day, idx) => (
               <ForecastCard key={day.isoDate ?? day.day} day={day} isToday={idx === 0} />
             ))}

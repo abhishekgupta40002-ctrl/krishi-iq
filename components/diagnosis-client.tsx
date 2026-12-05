@@ -125,7 +125,7 @@ export function DiagnosisClient() {
 
   if (!hydrated) {
     return (
-      <AppShell allowGuest title={copy.nav.diagnosis}>
+      <AppShell title={copy.nav.diagnosis}>
         <PageLoadingSkeleton />
       </AppShell>
     );
@@ -403,7 +403,6 @@ export function DiagnosisClient() {
 
   return (
     <AppShell
-      allowGuest
       title={copy.nav.diagnosis}
       subtitle="Live Gemini Vision leaf & crop diagnosis · Automatic image resizing"
     >
