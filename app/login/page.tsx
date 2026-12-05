@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import {
@@ -112,9 +113,13 @@ export default function LoginPage() {
 
         <div className="relative z-10 flex h-full flex-col justify-between p-4 text-white sm:p-6 lg:p-10 xl:p-12">
           <div className="flex items-center justify-between">
-            <div className="inline-flex items-center gap-2 rounded-2xl bg-white/95 px-3 py-1.5 shadow-md backdrop-blur-xs">
+            <Link
+              href="/"
+              title="Back to KrishiIQ Home Overview"
+              className="inline-flex items-center gap-2 rounded-2xl bg-white/95 px-3 py-1.5 shadow-md backdrop-blur-xs transition-transform hover:scale-[1.02]"
+            >
               <KrishiLogo size="sm" />
-            </div>
+            </Link>
             <div className="lg:hidden">
               <LanguageSwitcher compact />
             </div>

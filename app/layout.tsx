@@ -24,6 +24,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'),
   title: 'KrishiIQ – AI Farming Companion for Bihar',
   description:
     'Grow Smarter. Harvest Better. Personalized crop care, weather guidance, and AI-powered leaf diagnosis for farmers in Bihar, India.',
